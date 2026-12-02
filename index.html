@@ -67,16 +67,32 @@
   .m-item small{font-size:11.5px;color:var(--muted);line-height:1.35;display:block}
   .m-price{font-weight:800;font-size:13.5px;white-space:nowrap}
   .m-out{opacity:.45}
-  .m-out .m-price::after{content:" · épuisé";font-weight:600;color:var(--braise)}
+  .m-out .m-price::after{content:"épuisé";display:block;text-align:right;font-size:11px;font-weight:700;color:var(--braise)}
+  .m-tabs{scrollbar-width:none}
+  .m-tabs::-webkit-scrollbar{display:none}
   .m-thumb{width:44px;height:44px;border-radius:10px;flex-shrink:0;overflow:hidden;background:linear-gradient(135deg,var(--gold),var(--braise))}
   .m-thumb img{width:100%;height:100%;object-fit:cover;display:block}
   .m-order{margin:0 12px 16px;display:block;text-align:center;background:var(--green);color:#fff;border-radius:12px;padding:11px;font-weight:700;font-size:14px;text-decoration:none}
   .phone-caption{text-align:center;color:var(--muted);font-size:15px;margin-top:18px}
 
+  .tryit{padding:0 0 60px}
+  .tryit .box{display:flex;gap:32px;align-items:center;justify-content:center;background:var(--card);border:2px dashed var(--braise);border-radius:24px;padding:28px;max-width:760px;margin:0 auto}
+  .tryit img{width:200px;height:200px;display:block;background:#fff;border-radius:12px;flex-shrink:0}
+  .tryit h2{text-align:left;margin-bottom:10px;font-size:clamp(28px,4vw,38px)}
+  .tryit p{color:var(--muted);margin-bottom:16px}
+  .tryit .mobile-only{display:none}
+  @media (max-width:820px){
+    .tryit .box{flex-direction:column;text-align:center}
+    .tryit h2{text-align:center}
+    .tryit .mobile-only{display:inline-flex}
+  }
   .how{background:var(--ink);color:#fff}
   .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;text-align:center}
   .step .num{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--gold);color:var(--ink);font-size:30px;font-weight:800;margin-bottom:16px}
   .step h3{font-size:24px}
+  .vwide{max-width:900px;margin:48px auto 0;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+  .vwide video{display:block;width:100%;height:auto;background:#000}
+  .vcap{text-align:center;color:#C9BFB2;font-size:15px;margin-top:14px}
   .plus{margin-top:40px;text-align:center;font-size:21px;color:#E6DDD1}
   .plus b{color:var(--gold)}
 
@@ -169,6 +185,19 @@
   </div>
 </section>
 
+<section class="tryit">
+  <div class="wrap">
+    <div class="box">
+      <img src="qr-demo.png" alt="QR code de la démo" onerror="this.onerror=null;this.src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=10&data=https%3A%2F%2Fnyxdevhart.github.io%2Fmenu-malin%2Fdemo.html%3Ftable%3D5'">
+      <div>
+        <h2>Scannez, comme votre client</h2>
+        <p>Ouvrez l'appareil photo de votre téléphone et visez ce QR code. Choisissez des plats, puis touchez « Commander sur WhatsApp ».</p>
+        <a href="demo.html?table=5" class="btn btn-primary mobile-only">Ouvrir la démo</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="how">
   <div class="wrap">
     <h2>Comment ça marche</h2>
@@ -177,6 +206,10 @@
       <div class="step"><span class="num">2</span><h3>Il voit vos plats et vos prix</h3></div>
       <div class="step"><span class="num">3</span><h3>Il commande sur WhatsApp</h3></div>
     </div>
+    <div class="vwide">
+      <video src="menu-malin-motion.mp4" poster="motion-poster.jpg" controls muted playsinline preload="none"></video>
+    </div>
+    <p class="vcap">Du QR code au paiement, en 39 secondes.</p>
     <p class="plus">Et vous, vous changez un prix <b>en 2 minutes</b> depuis votre téléphone. Plus besoin de réimprimer.</p>
   </div>
 </section>
@@ -286,25 +319,25 @@
 
   const MENU = {
     grill: [
-      ["Demi-poulet braisé", "Attiéké, piment frais, sauce maison", "3 500 F", "poulet-braise.jpg"],
-      ["Alloco poisson", "Poisson frit, alloco, piment", "3 000 F", "alloco.jpg"],
-      ["Brochettes de bœuf ×4", "Oignons, piment, frites", "3 000 F", "brochettes.jpg"],
-      ["Poulet entier braisé", "2 accompagnements au choix", "6 500 F", "poulet-braise.jpg", true]
+      ["Cuisses de poulet BBQ", "Sauce barbecue maison", "3 500 F", "poulet-bbq.jpg"],
+      ["Brochettes de bœuf ×3", "Poivrons, oignons, piment", "3 000 F", "brochettes-boeuf.jpg"],
+      ["Viande braisée", "Au feu de bois", "4 000 F", "viande-braisee.jpg"],
+      ["Poulet entier braisé", "2 accompagnements", "7 000 F", "poulet-entier.jpg", true]
     ],
     burger: [
-      ["Burger Zone 4", "Double steak, fromage, oignons caramélisés, frites", "4 000 F", "burger.jpg"],
-      ["Chawarma poulet", "Frites, crudités, sauce ail", "2 500 F", "chawarma.jpg"],
-      ["Supplément fromage", "", "500 F", ""]
+      ["Burger Le Braisé", "Cheddar fondu, frites", "4 000 F", "burger-braise.jpg"],
+      ["Menu burger", "Burger, frites, boisson", "5 000 F", "menu-burger.jpg"],
+      ["Poulet frit", "4 morceaux + frites", "3 500 F", "poulet-frit.jpg"]
     ],
     dessert: [
-      ["Dégué", "Mil, lait caillé, bien frais", "1 000 F", "degue.jpg"],
-      ["Gâteau au chocolat", "La part, fait maison", "1 500 F", "gateau-chocolat.jpg"],
-      ["Salade de fruits", "Mangue, ananas, papaye", "1 000 F", "salade-fruits.jpg"]
+      ["Brownie fondant", "Boule de vanille", "2 000 F", "brownie-fondant.jpg"],
+      ["Verrine chocolat", "Mousse et biscuit", "2 000 F", "verrine-chocolat.jpg"],
+      ["Brownie fruits rouges", "Glace vanille", "2 500 F", "brownie-glace.jpg"]
     ],
     boisson: [
-      ["Jus de bissap maison", "50 cl, bien frais", "1 000 F", ""],
-      ["Jus de gingembre", "50 cl", "1 000 F", ""],
-      ["Eau minérale", "1,5 L", "700 F", ""]
+      ["Smoothie mangue", "Mangue fraîche", "2 000 F", "smoothie-mangue.jpg"],
+      ["Cocktail tropical", "Sans alcool", "2 000 F", "cocktail-tropical.jpg"],
+      ["Milkshake chocolat", "Chantilly", "2 500 F", "milkshake-chocolat.jpg"]
     ]
   };
 

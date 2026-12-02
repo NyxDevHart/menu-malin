@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Le Braisé · Menu (démo Menu Malin)</title>
+<meta name="description" content="Exemple de menu en ligne réalisé avec Menu Malin.">
+<meta property="og:title" content="Le Braisé · Exemple de menu en ligne">
+<meta property="og:description" content="Démo Menu Malin : choisissez vos plats et commandez sur WhatsApp.">
+<meta property="og:image" content="https://nyxdevhart.github.io/menu-malin/apercu.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#FBF6EE;--ink:#1E1A16;--muted:#6B6259;--line:#E8DFD2;--braise:#D9521C;--gold:#F2B33D;--green:#1F8A4C;
+    --font:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.4;font-size:16px;padding-bottom:110px}
+  .app{max-width:520px;margin:0 auto;background:#fff;min-height:100vh}
+  .demo-bar{background:var(--gold);font-size:13px;text-align:center;padding:7px 12px;font-weight:600}
+  .demo-bar a{color:var(--ink)}
+  .head{background:var(--ink);color:#fff;padding:22px 20px 20px}
+  .head h1{font-size:30px;font-weight:800;letter-spacing:-.02em}
+  .head p{opacity:.75;font-size:14px;margin-top:2px}
+  .table{display:inline-block;margin-top:12px;background:var(--braise);font-weight:700;font-size:14px;padding:5px 12px;border-radius:999px}
+  .tabs{position:sticky;top:0;z-index:5;display:flex;gap:8px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+  .tabs{scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:700 14px var(--font);white-space:nowrap;cursor:pointer;color:var(--ink);text-decoration:none}
+  .tab.active{background:var(--braise);border-color:var(--braise);color:#fff}
+  .cat{padding:20px 16px 4px;scroll-margin-top:62px}
+  .cat h2{font-size:22px;font-weight:800;margin-bottom:6px}
+  .item{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+  .thumb{width:72px;height:72px;border-radius:14px;flex-shrink:0;overflow:hidden;background:linear-gradient(135deg,var(--gold),var(--braise))}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .info{flex:1;min-width:0}
+  .info b{display:block;font-size:16px}
+  .info small{display:block;color:var(--muted);font-size:13px;margin:2px 0 4px}
+  .price{font-weight:800;color:var(--braise)}
+  .badge{display:inline-block;background:var(--gold);font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+  .qty{display:flex;align-items:center;gap:8px}
+  .qty button{width:34px;height:34px;border-radius:50%;border:none;font:800 20px var(--font);cursor:pointer;line-height:1}
+  .plus{background:var(--braise);color:#fff}
+  .minus{background:var(--line);color:var(--ink)}
+  .qty span{min-width:16px;text-align:center;font-weight:800}
+  .out{opacity:.45}
+  .out .soldout{font-size:13px;font-weight:700;color:var(--braise)}
+  .foot{padding:28px 16px;text-align:center;color:var(--muted);font-size:13px}
+  .foot a{color:var(--braise);font-weight:700}
+  .cart{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(251,246,238,.95) 30%);display:none}
+  .cart.show{display:block}
+  .cart a{display:flex;justify-content:space-between;align-items:center;white-space:nowrap;gap:12px;max-width:488px;margin:0 auto;background:var(--green);color:#fff;text-decoration:none;font-weight:800;padding:16px 20px;border-radius:16px;font-size:17px;box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="demo-bar">Ceci est une démo · <a href="./">Je veux ce menu pour mon restaurant</a></div>
+
+  <div class="head">
+    <h1>Le Braisé</h1>
+    <p>Grillades, burgers &amp; cocktails · Abidjan</p>
+    <span class="table" id="table" hidden></span>
+  </div>
+
+  <nav class="tabs" id="tabs"></nav>
+  <div id="menu"></div>
+
+  <div class="foot">Menu réalisé avec <a href="./">Menu Malin</a></div>
+</div>
+
+<div class="cart" id="cart"><a id="order" target="_blank" rel="noopener"><span id="count"></span><span><span id="total"></span> · WhatsApp</span></a></div>
+
+<script>
+  const WHATSAPP = "2250153986971";
+  const CATS = [
+    ["grill", "Grillades", [
+      ["Cuisses de poulet BBQ", "Sauce barbecue maison, attiéké ou frites", 3500, "poulet-bbq.jpg", "Le + commandé"],
+      ["Brochettes de bœuf ×3", "Poivrons, oignons, piment", 3000, "brochettes-boeuf.jpg"],
+      ["Brochettes mixtes ×4", "Bœuf, poulet, légumes grillés", 3500, "brochettes-mixtes.jpg"],
+      ["Viande braisée", "Au feu de bois, piment frais", 4000, "viande-braisee.jpg"],
+      ["Poulet entier braisé", "2 accompagnements au choix", 7000, "poulet-entier.jpg", "", true]
+    ]],
+    ["burger", "Burgers", [
+      ["Burger Le Braisé", "Steak, cheddar fondu, sauce maison, frites", 4000, "burger-braise.jpg"],
+      ["Cheeseburger classique", "Steak, cheddar, salade, tomate", 3000, "cheeseburger.jpg"],
+      ["Menu burger", "Burger + frites + boisson", 5000, "menu-burger.jpg", "Menu"],
+      ["Plateau à partager", "3 mini-burgers, ailes de poulet, frites fromage", 9000, "plateau-partage.jpg", "2-3 pers."]
+    ]],
+    ["cote", "Frites & poulet", [
+      ["Poulet frit croustillant", "4 morceaux + frites", 3500, "poulet-frit.jpg"],
+      ["Frites + 4 sauces", "Ketchup, mayo, sauce piquante, sauce maison", 1500, "frites-sauces.jpg"],
+      ["Frites twister", "Frites en spirale, épices maison", 1500, "frites-twister.jpg"]
+    ]],
+    ["dessert", "Desserts", [
+      ["Brownie fondant", "Chocolat chaud, boule de vanille", 2000, "brownie-fondant.jpg"],
+      ["Brownie glace & fruits rouges", "Boule de vanille, coulis chocolat", 2500, "brownie-glace.jpg"],
+      ["Verrine tout chocolat", "Mousse, biscuit, éclats de chocolat", 2000, "verrine-chocolat.jpg"]
+    ]],
+    ["boisson", "Boissons", [
+      ["Smoothie mangue", "Mangue fraîche, chantilly", 2000, "smoothie-mangue.jpg"],
+      ["Cocktail mangue", "Sans alcool, menthe fraîche", 2000, "cocktail-mangue.jpg"],
+      ["Cocktail tropical", "Sans alcool, orange et grenadine", 2000, "cocktail-tropical.jpg"],
+      ["Milkshake chocolat", "Chocolat, cacahuète, chantilly", 2500, "milkshake-chocolat.jpg"],
+      ["Duo de mocktails", "2 verres, mangue et citron vert", 3500, "mocktail-duo.jpg", "À deux"]
+    ]]
+  ];
+
+  const table = new URLSearchParams(location.search).get("table");
+  if (table) { const t = document.getElementById("table"); t.textContent = "Table " + table; t.hidden = false; }
+
+  const fmt = function (n) { return n.toLocaleString("fr-FR").replace(/ | /g, " ") + " F"; };
+  const items = [];
+  const cart = {};
+
+  document.getElementById("tabs").innerHTML = CATS.map(function (c, i) {
+    return '<a class="tab' + (i ? "" : " active") + '" href="#' + c[0] + '">' + c[1] + "</a>";
+  }).join("");
+
+  document.getElementById("menu").innerHTML = CATS.map(function (c) {
+    return '<section class="cat" id="' + c[0] + '"><h2>' + c[1] + "</h2>" + c[2].map(function (it) {
+      const id = items.length; items.push(it);
+      const pic = it[3] ? '<img src="images/' + it[3] + '" alt="" loading="lazy" onerror="this.remove()">' : "";
+      const action = it[5] ? '<span class="soldout">Épuisé</span>' :
+        '<div class="qty"><button class="minus" data-id="' + id + '" data-d="-1" hidden>−</button><span id="q' + id + '" hidden>0</span><button class="plus" data-id="' + id + '" data-d="1" aria-label="Ajouter">+</button></div>';
+      return '<div class="item' + (it[5] ? " out" : "") + '"><div class="thumb">' + pic + '</div><div class="info"><b>' + it[0] +
+        (it[4] ? '<span class="badge">' + it[4] + "</span>" : "") + "</b>" + (it[1] ? "<small>" + it[1] + "</small>" : "") +
+        '<span class="price">' + fmt(it[2]) + "</span></div>" + action + "</div>";
+    }).join("") + "</section>";
+  }).join("");
+
+  document.getElementById("menu").addEventListener("click", function (e) {
+    const b = e.target.closest("button[data-id]"); if (!b) return;
+    const id = +b.dataset.id;
+    cart[id] = Math.max(0, (cart[id] || 0) + (+b.dataset.d));
+    const q = document.getElementById("q" + id);
+    q.textContent = cart[id];
+    q.hidden = b.parentNode.querySelector(".minus").hidden = cart[id] === 0;
+    update();
+  });
+
+  function update() {
+    let n = 0, total = 0, lines = [];
+    Object.keys(cart).forEach(function (id) {
+      const q = cart[id]; if (!q) return;
+      const it = items[id]; n += q; total += q * it[2];
+      lines.push("- " + q + " × " + it[0] + " (" + fmt(q * it[2]) + ")");
+    });
+    document.getElementById("cart").classList.toggle("show", n > 0);
+    document.getElementById("count").textContent = "Commander (" + n + ")";
+    document.getElementById("total").textContent = fmt(total);
+    const msg = "Bonjour Le Braisé ! Commande" + (table ? " – Table " + table : "") + " :\n" + lines.join("\n") +
+      "\nTotal : " + fmt(total) + "\n\n(Démo Menu Malin)";
+    document.getElementById("order").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg);
+  }
+
+  const tabs = document.querySelectorAll(".tab");
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) tabs.forEach(function (t) { t.classList.toggle("active", t.getAttribute("href") === "#" + en.target.id); });
+    });
+  }, { rootMargin: "-40% 0px -55% 0px" });
+  document.querySelectorAll(".cat").forEach(function (s) { io.observe(s); });
+</script>
+<script data-goatcounter="https://menumalin.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
